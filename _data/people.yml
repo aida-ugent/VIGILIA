@@ -47,3 +47,35 @@
   image: https://aida.ugent.be/img/people/marialuisa.jpeg
   profile_url: https://aida.ugent.be/#people
   bio: Researcher in the VIGILIA team.
+
+- name: Edith Heiter
+  last_name: Heiter
+  role: Team Member
+  title: Postdoctoral Researcher
+  image: https://aida.ugent.be/img/people/edith.jpg
+  profile_url: https://aida.ugent.be/#people
+  bio: Researcher in the VIGILIA team.
+
+- name: Bo Kang
+  last_name: Kang
+  role: Team Member
+  title: Professor
+  image: https://aida.ugent.be/img/people/bo.png
+  profile_url: https://aida.ugent.be/#people
+  bio: Researcher in the VIGILIA team.
+
+- name: Julian Peire
+  last_name: Peire
+  role: Team Member
+  title: Doctoral Researcher
+  image: https://aida.ugent.be/img/people/julian.jpg
+  profile_url: https://aida.ugent.be/#people
+  bio: Researcher in the VIGILIA team.
+
+- name: Stijn Van Severen
+  last_name: Van Severen
+  role: Team Member
+  title: Doctoral Researcher
+  image: /assets/img/stijn-van-severen.svg
+  profile_url: https://aida.ugent.be/#people
+  bio: Researcher in the VIGILIA team.
