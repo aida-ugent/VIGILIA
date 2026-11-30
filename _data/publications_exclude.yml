@@ -1,0 +1,11 @@
+# Publications that are linked to the VIGILIA project in UGent Biblio but should NOT be
+# shown on the website. Add one entry per record and push; the note is only for yourself.
+#
+# The id is the code at the end of the record's Biblio address, for example
+#   https://biblio.ugent.be/publication/01KWBN9AJ9TQKRK7V6XDKH5SYP
+# It is also the code after "LU-" in the record's handle link. Pasting the full address
+# or the handle link as the id works too.
+#
+# Example (remove the # signs to activate):
+# - id: 01KWBN9AJ9TQKRK7V6XDKH5SYP
+#   note: ProbLog4Fairness, not a VIGILIA output

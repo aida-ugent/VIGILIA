@@ -1,181 +1,215 @@
 #!/usr/bin/env python3
-"""Fetch VIGILIA publications from UGent biblio API into _data/publications.yml."""
+"""Fetch VIGILIA publications from UGent Biblio into _data/publications.yml.
+
+Every public Biblio record linked to the VIGILIA project (grant 101142229) is fetched.
+When Biblio holds several versions of the same work (for example an arXiv preprint and
+the published paper), only one entry is written: the published version if there is one.
+Each entry keeps the Biblio IDs of all its versions in `ids`, so that the website can
+hide it when any of these IDs is listed in _data/publications_exclude.yml.
+
+The output file is overwritten on every run; do not edit it by hand.
+"""
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, dataclass
+import sys
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_FILE = REPO_ROOT / "_data" / "publications.yml"
-BASE_URL = "https://biblio.ugent.be/publication"
-DEFAULT_Q = "project = vigilia"
+SEARCH_URL = "https://biblio.ugent.be/publication"
+QUERY = "project = vigilia"
 GRANT_ID = "101142229"
 PROJECT_TOKEN = "vigilia"
-DEFAULT_SORT = ["year.desc", "relevance.desc"]
+PAGE_SIZE = 100
 
-
-@dataclass
-class Publication:
-    title: str
-    authors: str
-    venue: str
-    year: int | None
-    url: str
+TYPE_LABELS = {
+    "journalArticle": "Journal article",
+    "conference": "Conference paper",
+    "book": "Book",
+    "bookChapter": "Book chapter",
+    "bookEditor": "Edited book",
+    "issueEditor": "Edited journal issue",
+    "dissertation": "PhD thesis",
+    "misc": "Other publication",
+}
 
 
 def fetch(url: str) -> str:
-    req = Request(url, headers={"User-Agent": "VIGILIA-site-bot/1.2"})
-    with urlopen(req, timeout=30) as resp:  # nosec B310
+    req = Request(url, headers={"User-Agent": "VIGILIA-site-bot/2.0"})
+    with urlopen(req, timeout=60) as resp:  # nosec B310
         return resp.read().decode("utf-8", errors="replace")
 
 
-def stringify_authors(value: object) -> str:
-    if isinstance(value, list):
-        names: list[str] = []
-        for a in value:
-            if isinstance(a, dict):
-                names.append(str(a.get("full_name") or a.get("name") or a.get("name_last_first") or "").strip())
-            else:
-                names.append(str(a).strip())
-        return ", ".join(n for n in names if n)
-    return str(value or "").strip()
-
-
-def extract_year(item: dict) -> int | None:
-    for key in ("year", "publication_year", "date_published", "publication_date"):
-        value = item.get(key)
-        if value is None:
-            continue
-        if isinstance(value, int):
-            return value
-        match = re.search(r"(19|20)\d{2}", str(value))
-        if match:
-            return int(match.group(0))
-    return None
-
-
-def extract_venue(item: dict) -> str:
-    for key in ("journal_title", "journal", "book_title", "booktitle", "event_title", "publisher", "type"):
-        value = item.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return ""
-
-
-def canonical_url(item: dict) -> str:
-    for key in ("url", "handle", "permalink"):
-        value = item.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    bid = item.get("biblio_id") or item.get("id")
-    return f"https://biblio.ugent.be/publication/{bid}" if bid else ""
-
-
-
-
-def _contains_project_marker(item: dict) -> bool:
-    """Keep only records that clearly mention VIGILIA in project/funding metadata."""
-    text = json.dumps(item, ensure_ascii=False).lower()
-    if GRANT_ID in text:
-        return True
-
-    project_fields = []
-    for key in ("project", "projects", "funding_info", "funding", "grants", "acknowledgements"):
-        value = item.get(key)
-        if value is not None:
-            project_fields.append(value)
-    if project_fields and PROJECT_TOKEN in json.dumps(project_fields, ensure_ascii=False).lower():
-        return True
-
-    return False
-
-def parse_json(payload: str) -> tuple[list[Publication], int, int]:
-    data = json.loads(payload)
-    records = []
-    total = 0
-    size = 0
-    if isinstance(data, dict):
-        records = data.get("results") or data.get("hits") or data.get("items") or []
-        total = int(data.get("total") or 0)
-        size = int(data.get("size") or len(records))
-    elif isinstance(data, list):
-        records = data
-        size = len(records)
-
-    pubs: list[Publication] = []
-    for item in records:
-        if not isinstance(item, dict):
-            continue
-        if not _contains_project_marker(item):
-            continue
-
-        pubs.append(
-            Publication(
-                title=str(item.get("title") or item.get("name") or "Untitled").strip(),
-                authors=stringify_authors(item.get("authors") or item.get("author") or ""),
-                venue=extract_venue(item),
-                year=extract_year(item),
-                url=canonical_url(item),
-            )
-        )
-    return pubs, total, size
-
-
-def fetch_all() -> list[Publication]:
-    publications: list[Publication] = []
+def fetch_records() -> list[dict]:
+    """All Biblio records returned for the VIGILIA project query."""
+    records: list[dict] = []
     start = 0
-    limit = 100
-    sort_params = "".join(f"&sort={quote(sort)}" for sort in DEFAULT_SORT)
-
     while True:
-        url = f"{BASE_URL}?format=json&q={quote(DEFAULT_Q)}{sort_params}&limit={limit}&start={start}"
-        page, total, size = parse_json(fetch(url))
-        publications.extend(page)
+        url = (
+            f"{SEARCH_URL}?format=json&q={quote(QUERY)}"
+            f"&sort=year.desc&limit={PAGE_SIZE}&start={start}"
+        )
+        data = json.loads(fetch(url))
+        hits = data.get("hits") or data.get("results") or []
+        records.extend(h for h in hits if isinstance(h, dict))
+        total = int(data.get("total") or 0)
+        start += len(hits)
+        if not hits or start >= total:
+            return records
 
-        batch_size = size or 0
-        if batch_size <= 0:
-            break
 
-        start += batch_size
-        if total and start >= total:
-            break
-    return publications
+def is_vigilia(record: dict) -> bool:
+    """Keep only records whose project or funding metadata mention VIGILIA."""
+    if GRANT_ID in json.dumps(record, ensure_ascii=False):
+        return True
+    fields = [record.get(k) for k in ("project", "projects", "funding", "grants") if record.get(k)]
+    return PROJECT_TOKEN in json.dumps(fields, ensure_ascii=False).lower()
 
 
-def deduplicate(publications: list[Publication]) -> list[Publication]:
-    seen: set[str] = set()
-    unique: list[Publication] = []
-    for pub in publications:
-        key = (pub.url or pub.title).strip().lower()
-        if not key or key in seen:
+def clean(text: object) -> str:
+    """Collapse white space and write Biblio's 'Title : subtitle' as 'Title: subtitle'."""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    return re.sub(r"\s+:\s+", ": ", text)
+
+
+def title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", title.lower())
+
+
+def authors_of(record: dict) -> str:
+    names = []
+    for a in record.get("author") or []:
+        if isinstance(a, dict):
+            name = a.get("name") or " ".join(
+                p for p in (a.get("first_name"), a.get("last_name")) if p
+            )
+            if name:
+                names.append(clean(name))
+    return ", ".join(names)
+
+
+def year_of(record: dict) -> int | None:
+    match = re.search(r"(19|20)\d{2}", str(record.get("year") or ""))
+    return int(match.group(0)) if match else None
+
+
+def is_preprint(record: dict) -> bool:
+    return record.get("type") == "misc" and (
+        record.get("misc_type") in (None, "", "preprint")
+    )
+
+
+def venue_of(record: dict) -> str:
+    rtype = record.get("type") or ""
+    parent = clean((record.get("parent") or {}).get("title"))
+    conference = record.get("conference") or {}
+    conf_name = clean(conference.get("name")) if isinstance(conference, dict) else ""
+
+    if is_preprint(record):
+        if record.get("arxiv_id") or "arxiv" in parent.lower():
+            venue = "Preprint (arXiv)"
+        elif parent:
+            venue = f"Preprint ({parent})"
+        else:
+            venue = "Preprint"
+    elif rtype == "conference":
+        # The conference name is usually the most readable; for workshop papers the
+        # proceedings title names the workshop, which is more precise.
+        if parent and "workshop" in parent.lower() and "workshop" not in conf_name.lower():
+            venue = parent
+        else:
+            venue = conf_name or parent or TYPE_LABELS["conference"]
+    else:
+        venue = parent or TYPE_LABELS.get(rtype, "")
+
+    if record.get("publication_status") in ("accepted", "inpress"):
+        venue = f"{venue} (to appear)" if venue else "To appear"
+    return venue
+
+
+def url_of(record: dict) -> str:
+    dois = record.get("doi") or []
+    if isinstance(dois, str):
+        dois = [dois]
+    if dois:
+        return f"https://doi.org/{dois[0].strip()}"
+    if record.get("arxiv_id"):
+        return f"https://arxiv.org/abs/{str(record['arxiv_id']).strip()}"
+    if record.get("handle"):
+        return str(record["handle"]).strip()
+    return f"https://biblio.ugent.be/publication/{record.get('biblio_id', '')}"
+
+
+def rank(record: dict) -> tuple:
+    """Higher is better when choosing which version of a work to show."""
+    return (
+        not is_preprint(record),
+        record.get("publication_status") == "published",
+        year_of(record) or 0,
+        str(record.get("date_updated") or ""),
+    )
+
+
+def build_entries(records: list[dict]) -> list[dict]:
+    groups: dict[str, list[dict]] = {}
+    for record in records:
+        if not record.get("biblio_id") or not is_vigilia(record):
             continue
-        seen.add(key)
-        unique.append(pub)
-    return unique
+        groups.setdefault(title_key(clean(record.get("title"))), []).append(record)
+
+    entries = []
+    for versions in groups.values():
+        versions.sort(key=rank, reverse=True)
+        best = versions[0]
+        entries.append(
+            {
+                "id": best["biblio_id"],
+                "ids": [v["biblio_id"] for v in versions],
+                "title": clean(best.get("title")) or "Untitled",
+                "authors": authors_of(best),
+                "venue": venue_of(best),
+                "year": year_of(best),
+                "url": url_of(best),
+            }
+        )
+    entries.sort(key=lambda e: (-(e["year"] or 0), e["title"].lower()))
+    return entries
 
 
-def to_yaml(publications: list[Publication]) -> str:
-    lines: list[str] = []
-    for pub in publications:
-        d = asdict(pub)
-        lines.append('- title: "{}"'.format(d["title"].replace('"', '\\"')))
-        lines.append('  authors: "{}"'.format(d["authors"].replace('"', '\\"')))
-        lines.append('  venue: "{}"'.format(d["venue"].replace('"', '\\"')))
-        lines.append(f"  year: {d['year'] if d['year'] is not None else 'null'}")
-        lines.append('  url: "{}"'.format(d["url"].replace('"', '\\"')))
-    return "\n".join(lines) + ("\n" if lines else "[]\n")
+def to_yaml(entries: list[dict]) -> str:
+    q = lambda s: json.dumps(s, ensure_ascii=False)  # a JSON string is a valid YAML scalar
+    lines = [
+        "# Generated by scripts/fetch_biblio_publications.py from UGent Biblio.",
+        "# Do not edit by hand: this file is overwritten. To hide a record, add its id",
+        "# to _data/publications_exclude.yml.",
+    ]
+    for e in entries:
+        lines.append(f"- id: {q(e['id'])}")
+        lines.append(f"  ids: [{', '.join(q(i) for i in e['ids'])}]")
+        lines.append(f"  title: {q(e['title'])}")
+        lines.append(f"  authors: {q(e['authors'])}")
+        lines.append(f"  venue: {q(e['venue'])}")
+        lines.append(f"  year: {e['year'] if e['year'] is not None else 'null'}")
+        lines.append(f"  url: {q(e['url'])}")
+    return "\n".join(lines) + "\n"
 
 
 def main() -> int:
-    pubs = deduplicate(fetch_all())
-    OUT_FILE.write_text(to_yaml(pubs), encoding="utf-8")
-    print(f"Wrote {len(pubs)} publication(s) to {OUT_FILE}")
+    records = fetch_records()
+    entries = build_entries(records)
+    if not entries:
+        # Never replace the list with an empty one because of a Biblio hiccup.
+        print(f"No VIGILIA records found ({len(records)} returned); file left unchanged.")
+        return 1
+    with open(OUT_FILE, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(to_yaml(entries))
+    print(f"Wrote {len(entries)} publication(s) from {len(records)} Biblio record(s) to {OUT_FILE}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
