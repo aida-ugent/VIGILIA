@@ -5,7 +5,39 @@
 #   https://biblio.ugent.be/publication/01KWBN9AJ9TQKRK7V6XDKH5SYP
 # It is also the code after "LU-" in the record's handle link. Pasting the full address
 # or the handle link as the id works too.
+# Put the note in double quotes if it contains a colon, as in the entries below.
 #
 # Example (remove the # signs to activate):
 # - id: 01KWBN9AJ9TQKRK7V6XDKH5SYP
 #   note: ProbLog4Fairness, not a VIGILIA output
+
+- id: 01M6K9MCA7Z5DNX0JZQKAFGX3N
+  note: "STEP: Career-Path Recommendation via Temporal and Educational Traje..."
+- id: 01M2FRN0GNFYPNB34MC3S826CT
+  note: "Biased heritage: how datasets shape models in facial expression rec..."
+- id: 01JWB162HRGVZR22H0VDAX411K
+  note: "Biased heritage: how datasets shape models in facial expression rec... (other version)"
+- id: 01M34SA72BWF5SYEB9R8XR2970
+  note: "How Smoothing the Affinity Matrix Affects Neighborhood Preservation..."
+- id: 01M6K2KXWT915RTAGQXV83J2KY
+  note: "JobHop v2: A Large-Scale Career Trajectory Dataset from Unstructure..."
+- id: 01M3XVSX7SZN2H6KP5N4PNDVH1
+  note: "The State-of-the-Art in Explanation Methods for Two-Dimensional Emb..."
+- id: 01KNKAHJXS7F9AKP47JGH605RQ
+  note: "Your next state-of-the-art could come from another domain: a cross-..."
+- id: 01K0ER2NC94K7G47ZA3RRFNB2F
+  note: "ABCFair: an adaptable benchmark approach for comparing fairness met..."
+- id: 01JWB0962G5JG96BTK5YX4WV1Z
+  note: "AI alignment at your discretion"
+- id: 01KAB1JM742RT2SR48YDS3DPYJ
+  note: "Building data-driven occupation taxonomies: a bottom-up multi-stage..."
+- id: 01KAJX4SRB4W8N1D7DXFAMTT8X
+  note: "InfoClus: informative clustering of high-dimensional data embeddings"
+- id: 01JY42EMC0SRBVKMMHJ2FST4MY
+  note: "InfoClus: informative clustering of high-dimensional data embeddings (other version)"
+- id: 01KK9G9E4499JX8RRS67GW1JRH
+  note: "JobHop: a large-scale dataset of career trajectories"
+- id: 01JS1JW996PTJWV3WTEEKMW1EA
+  note: "LLM4Jobs: unsupervised occupation extraction and standardization le..."
+- id: 01KC8VXK51V0BG6MRWS5228TJE
+  note: "Multiresolution analysis and statistical thresholding on dynamic ne..."
