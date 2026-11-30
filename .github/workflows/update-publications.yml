@@ -2,15 +2,20 @@ name: Update publications from UGent biblio
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    # 06:17 UTC on the 1st and the 15th of every month (about every two weeks)
+    - cron: '17 6 1,15 * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   update-publications:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,9 +28,9 @@ jobs:
       - name: Refresh publication data
         run: python scripts/fetch_biblio_publications.py
 
-      - name: Commit updates if changed
+      - name: Commit and publish if changed
         run: |
-          if git diff --quiet; then
+          if git diff --quiet -- _data/publications.yml; then
             echo "No publication updates found"
             exit 0
           fi
@@ -34,3 +39,12 @@ jobs:
           git add _data/publications.yml
           git commit -m "chore: update publication list from biblio"
           git push
+          # A push made with the workflow token does not start other workflows,
+          # so the deployment is started explicitly.
+          gh workflow run deploy-pages.yml --ref "$GITHUB_REF_NAME"
+
+      - name: Keep this scheduled workflow enabled
+        # GitHub disables scheduled workflows in public repositories after 60 days
+        # without activity; enabling the workflow again restarts that period.
+        if: always()
+        run: gh workflow enable update-publications.yml || echo "Could not re-enable the workflow (not critical)."
