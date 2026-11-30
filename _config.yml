@@ -2,8 +2,8 @@ title: VIGILIA
 email: tijl.debie@ugent.be
 description: >-
   ERC Advanced Grant project website for VIGILIA at Ghent University.
-baseurl: "/VIGILIA"
-url: "https://aida-ugent.github.io"
+baseurl: ""
+url: "https://www.erc-vigilia.eu"
 markdown: kramdown
 theme: minima
 minima:
