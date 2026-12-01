@@ -8,13 +8,6 @@
     <div class="footer-col-wrapper">
       <div class="footer-col footer-col-1">
         <ul class="contact-list">
-          <li class="p-name">
-            {%- if site.author -%}
-              {{ site.author | escape }}
-            {%- else -%}
-              {{ site.title | escape }}
-            {%- endif -%}
-            </li>
             {%- if site.email -%}
             <li><a class="u-email" href="mailto:{{ site.email }}">{{ site.email }}</a></li>
             {%- endif -%}
@@ -31,8 +24,13 @@
     </div>
 
     <div class="footer-funding">
-      <p>This work is supported by ERC grant VIGILIA, 101142229.</p>
-      <p>Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Council Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.</p>
+      <a class="footer-funding-logo" href="https://erc.europa.eu/" target="_blank" rel="noopener noreferrer">
+        <img src="{{ '/assets/img/branding/erc-eu-logo.png' | relative_url }}" alt="Funded by the European Union. European Research Council." width="640" height="274" loading="lazy">
+      </a>
+      <div class="footer-funding-text">
+        <p>This work is supported by ERC grant VIGILIA, 101142229.</p>
+        <p>Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Council Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.</p>
+      </div>
     </div>
 
   </div>

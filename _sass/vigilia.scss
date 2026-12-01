@@ -161,43 +161,13 @@ h3 {
     font-size: 0.82rem;
     overflow-wrap: anywhere;
   }
-
-  .funding-badge {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .erc-logo {
-    width: min(280px, 82vw);
-  }
-}
-
-
-.funding-badge {
-  margin: 1.25rem 0 0.5rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid #d9e2ef;
-  border-radius: 10px;
-  background: #ffffff;
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.erc-logo {
-  width: min(320px, 55vw);
-  height: auto;
-  display: block;
-}
-
-.funding-badge-text {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--vigilia-text);
 }
 
 .footer-funding {
   clear: both;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid #d9e2ef;
@@ -208,4 +178,27 @@ h3 {
 
 .footer-funding p {
   margin: 0 0 0.35rem;
+}
+
+.footer-funding-logo {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.footer-funding-logo img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+
+.footer-funding-text p:last-child {
+  margin-bottom: 0;
+}
+
+@media screen and (max-width: 600px) {
+  .footer-funding {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
