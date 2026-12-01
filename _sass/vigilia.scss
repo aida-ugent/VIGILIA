@@ -196,6 +196,23 @@ h3 {
   margin-bottom: 0;
 }
 
+.site-footer {
+  padding-top: 1.25rem;
+}
+
+.footer-heading {
+  margin-bottom: 0.4rem;
+}
+
+.footer-col {
+  margin-bottom: 0.25rem;
+}
+
+.footer-col p,
+.footer-col ul {
+  margin-bottom: 0;
+}
+
 @media screen and (max-width: 600px) {
   .footer-funding {
     flex-direction: column;
