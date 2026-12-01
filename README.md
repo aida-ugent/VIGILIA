@@ -27,3 +27,15 @@ Jekyll website for the ERC Advanced Grant **VIGILIA**, published at https://www.
   add its Biblio ID to `_data/publications_exclude.yml` and push. The ID is the code at the
   end of the record's Biblio address (`https://biblio.ugent.be/publication/<ID>`). The
   file explains the format.
+
+### Teaser figures
+
+- Each publication box shows a small figure on the right. The image lives in
+  `assets/img/teasers/` and is named after the record's Biblio ID, e.g.
+  `assets/img/teasers/01M4B5M5TZFGPZ5RXCDAJ4GJ9J.webp` (`.png` and `.jpg` also work).
+  Because the name is the Biblio ID, the figures stay in place when the publication list is
+  regenerated.
+- New publications without a figure show `assets/img/teasers/placeholder.webp`. To add one,
+  save a 3:2 image (e.g. 504x336 px, shown at 168x112) under the Biblio ID and push.
+- The figures are shown on screens at least 1100 px wide; on narrower screens they are
+  hidden so the boxes don't get taller.
